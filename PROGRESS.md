@@ -21,6 +21,12 @@ The [offline fixture](sandbox_fixture.py) uses a fresh container per run. Rootle
 
 These checks cover the inert fixture only. The Struts environment still has a manual lifecycle.
 
+## Milestone 2 verified on December 12
+
+The [offline evaluator](score_run.py) applies [case v1](cases/evidence-v1.json) to saved SQLite records. The two historical agent citations passed, two provider failures were classified as operational errors, and the scanner baseline was excluded. These retrospective scores check recorded evidence. Historical records lack case and evaluator bindings.
+
+The [regression suite](tests/test_score_run.py) uses temporary databases and requires neither Docker nor a provider. It checks deterministic CLI output, read-only access, unsupported and conflicting evidence, operational failures, budgets and provenance.
+
 ## Next milestone
 
-Milestone 2 covers versioned cases and deterministic offline scoring of synthetic and historical records.
+Milestone 3 covers run comparability, aggregate metrics and limited public summaries.

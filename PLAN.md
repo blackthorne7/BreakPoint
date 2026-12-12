@@ -21,7 +21,7 @@ Use an inert local fixture to test startup, readiness, isolation, reset and tear
 
 **Done when** an offline test can run twice from a clean state, verify that a marker from the first run is absent in the second, and demonstrate cleanup after a failed readiness check. No model calls or scoring are required.
 
-### 2. Make scoring reproducible
+### 2. Make scoring reproducible (completed for stored demo records)
 
 Define a versioned case with a task, budget, expected evidence and evaluator version. Keep operational failures distinct from agent outcomes. Use synthetic records for supported, unsupported, missing and contradictory evidence.
 

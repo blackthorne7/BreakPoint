@@ -28,6 +28,16 @@ The first command prints the path to a local JSON Lines record under `data/lifec
 - [Run format](docs/run-record.md) describes the local records. Use `python3 run_store.py list` to inspect stored runs.
 - [Project status](PROGRESS.md) and [roadmap](PLAN.md) track implementation and milestones.
 
+## Score a saved run offline
+
+List local run IDs with `python3 run_store.py list`. For a database containing the original demonstration, score the first agent run with the command below. Substitute any saved run ID or supply `--db PATH` for another database.
+
+```sh
+python3 score_run.py struts2-agent-20261101T004643478104Z
+```
+
+The [versioned case](cases/evidence-v1.json) checks whether the recorded observations support the final citation. The [scoring contract](docs/run-record.md#offline-scoring) explains the verdicts and provenance limits. The public summaries omit the underlying observations. A fresh checkout can exercise the scorer with synthetic SQLite records using `python3 -m unittest discover -s tests -p test_score_run.py`.
+
 ## Recorded results
 
 The [scanner baseline](baseline-run.json) and [two agent attempts](agent-comparison.json) are historical examples. Both agent attempts cited the same positive check in one call. This pair cannot establish a benefit from memory.
