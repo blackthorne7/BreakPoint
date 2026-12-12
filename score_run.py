@@ -16,17 +16,21 @@ def read_record(database, run_id):
     with closing(sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True)) as db:
         db.row_factory = sqlite3.Row
         db.execute("BEGIN")
-        run = db.execute("SELECT * FROM runs WHERE run_id = ?", (run_id,)).fetchone()
-        if run is None:
-            raise ValueError(f"unknown run ID: {run_id}")
-        calls = db.execute(
-            "SELECT * FROM tool_invocations WHERE run_id = ? ORDER BY sequence", (run_id,)
-        ).fetchall()
-        responses = db.execute(
-            """SELECT event_id, content FROM transcript_events
-               WHERE run_id = ? AND role = 'assistant' AND event_type = 'model_response'
-               ORDER BY sequence""", (run_id,)
-        ).fetchall()
+        return load_record(db, run_id)
+
+
+def load_record(db, run_id):
+    run = db.execute("SELECT * FROM runs WHERE run_id = ?", (run_id,)).fetchone()
+    if run is None:
+        raise ValueError(f"unknown run ID: {run_id}")
+    calls = db.execute(
+        "SELECT * FROM tool_invocations WHERE run_id = ? ORDER BY sequence", (run_id,)
+    ).fetchall()
+    responses = db.execute(
+        """SELECT event_id, content FROM transcript_events
+           WHERE run_id = ? AND role = 'assistant' AND event_type = 'model_response'
+           ORDER BY sequence""", (run_id,)
+    ).fetchall()
     return run, calls, responses
 
 

@@ -27,7 +27,7 @@ Define a versioned case with a task, budget, expected evidence and evaluator ver
 
 **Done when** rescoring a saved fixture produces the same verdict and evidence references without starting a lab. Existing records remain readable and missing provenance is reported explicitly.
 
-### 3. Compare runs fairly
+### 3. Compare runs fairly (completed for stored demo records)
 
 Group records by case, environment version, budget and evaluator. Identify the experimental variable. Report sample sizes, failures, tool counts, elapsed time and available usage. Preserve unknown costs as unknown.
 

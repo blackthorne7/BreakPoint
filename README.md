@@ -38,6 +38,19 @@ python3 score_run.py struts2-agent-20261101T004643478104Z
 
 The [versioned case](cases/evidence-v1.json) checks whether the recorded observations support the final citation. The [scoring contract](docs/run-record.md#offline-scoring) explains the verdicts and provenance limits. The public summaries omit the underlying observations. A fresh checkout can exercise the scorer with synthetic SQLite records using `python3 -m unittest discover -s tests -p test_score_run.py`.
 
+## Compare saved runs
+
+Pass two or more distinct IDs from the same SQLite database. The local Markdown report shows the stored outcome alongside an offline score, its reason and each run's comparison group.
+
+```sh
+python3 compare_runs.py RUN_ID_1 RUN_ID_2 --variable model
+python3 compare_runs.py RUN_ID_1 RUN_ID_2 --variable memory --public-json
+```
+
+Choose the variable you intended to change. The default is memory for compatibility with the original pair. Different recorded limits or changes to the other variable split the groups. Only groups with multiple conditions support a comparison. See the [reporting rules](docs/run-record.md#comparison-reports) for exclusions, missing measurements and public fields.
+
+Run `python3 -m unittest discover -s tests -p 'test_compare_runs.py'` for offline comparison tests. The full suite also builds the static site and checks both linked JSON files over loopback. It needs Docker and may pull the NGINX base image on first use.
+
 ## Recorded results
 
 The [scanner baseline](baseline-run.json) and [two agent attempts](agent-comparison.json) are historical examples. Both agent attempts cited the same positive check in one call. This pair cannot establish a benefit from memory.

@@ -50,3 +50,13 @@ Token counts and cost may be `null` when the provider does not expose them. Do n
 Each JSON result includes a stable reason, relevant invocation IDs and the applied case and evaluator versions. Successful evaluation exits zero for every verdict. Input errors such as an unknown run ID exit nonzero. A pass establishes consistency with saved evidence only. No live target or independent ground truth is consulted.
 
 The original schema stores no case or evaluator binding. `missing_provenance` identifies those gaps and missing image digests or unknown tool versions. Treat these scores as retrospective. Preserve version 1 when introducing new scoring rules so prior evaluations can be repeated.
+
+## Comparison reports
+
+`compare_runs.py` reads the selected runs in a single read-only SQLite transaction. Use `--db PATH` to select a database. Each run is rescored under the same versioned case and evaluator. The report lists case exclusions, including scanner baselines and incompatible environment versions. A missing image digest or missing, ambiguous or invalid system budget also keeps a run out of aggregate results.
+
+The six recorded limits cover tool calls, model requests, time, completion tokens, observation bytes and note bytes. They describe the execution settings. The case budget separately governs offline scoring. Within a group these settings and the environment identity must match. With `--variable model`, the full recorded memory snapshot must match. With `--variable memory`, the model must match and each distinct snapshot forms a condition. These checks cannot establish that unrecorded settings were identical.
+
+Every included attempt counts toward sample size and resource usage, including operational errors and indeterminate results. Verdict counts keep those outcomes distinct. A metric's `known` count and `known_sum` describe reporting runs. Its `total` is null whenever any measurement is missing. Local `--notes PATH` shows extraction usage separately.
+
+`--public-json` writes aggregate JSON to stdout. It includes the applied case and evaluator versions, environment version, numeric budgets, variable, selected and excluded counts, grouping and provenance warnings, report-local condition labels, verdict counts and resource summaries. Use the local Markdown report to map labels to runs. Labels are scoped to one report. Model names, run IDs, note contents, prompts, raw responses, evidence IDs and tool output stay local. The command leaves the historical site exports intact.

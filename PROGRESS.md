@@ -27,6 +27,8 @@ The [offline evaluator](score_run.py) applies [case v1](cases/evidence-v1.json) 
 
 The [regression suite](tests/test_score_run.py) uses temporary databases and requires neither Docker nor a provider. It checks deterministic CLI output, read-only access, unsupported and conflicting evidence, operational failures, budgets and provenance.
 
-## Next milestone
+## Milestone 3 verified on December 12
 
-Milestone 3 covers run comparability, aggregate metrics and limited public summaries.
+The [comparison command](compare_runs.py) groups runs by recorded controls, reports score counts and usage coverage, and can emit a limited aggregate JSON report. The five historical records yielded two passes, two operational errors and one excluded scanner baseline. The original case and evaluator bindings remain unknown.
+
+The [packaged site test](tests/test_public_site.py) verified both JSON links over HTTP against a locally built NGINX image. Each returned HTTP 200 with the expected JSON content type and exact file bytes. The hosted URLs still returned HTTP 404 on recheck. Hosting remains a separate decision.
