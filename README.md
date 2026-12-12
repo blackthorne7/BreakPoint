@@ -1,30 +1,48 @@
 # BreakPoint
 
-BreakPoint is a self-improving security benchmark for repeatable experiments in intentionally vulnerable lab environments. The agent selects from a fixed, approved toolbelt; each run records the choices, outcomes, and scoring metrics so later runs can be compared.
+BreakPoint is a local sandbox for observing AI agents in intentionally vulnerable labs. Its benchmark layer uses recorded evidence to compare runs under the same conditions.
 
-## Public demo
+The prototype supports one Struts lab and a bounded Python demo. Operators manage the lab with Docker Compose. The runner offers a fixed set of actions and records decisions in SQLite. The lab isolates the target. The Python runner runs on the host, so this prototype cannot safely execute arbitrary third-party agent code.
 
-The static demo page is in `index.html` and `styles.css`. Its linked baseline record reports a measured, fixed Nmap scanner run; a separate limited comparison summarizes two local agent attempts that exercised the memory path. The comparison is clearly labeled as illustrative rather than evidence of reliable improvement. The page is read-only and does not expose a target or launch scans; detailed run logs remain local.
+## Verify the sandbox offline
 
-## Local preview
-
-Serve the page with any static web server, for example:
+Use Python 3 and a local Docker Engine with Linux containers. The fixture uses the Alpine utilities in a pinned image with the web server entrypoint replaced by a short-lived sleep process. If the image is missing, cache it once before going offline.
 
 ```sh
-python3 -m http.server 8080
+docker pull nginxinc/nginx-unprivileged@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
 ```
 
-Then open `http://localhost:8080`.
+For rootless Docker on Linux, set `export DOCKER_HOST="unix://${XDG_RUNTIME_DIR}/docker.sock"` in the same shell. The fixture uses an empty Docker CLI configuration to keep proxy credentials out of the container, so it needs the socket address when using a nondefault daemon.
 
-## First isolated lab
+```sh
+python3 sandbox_fixture.py
+python3 -m unittest discover -s tests -v
+```
 
-The first target is documented in [lab/README.md](lab/README.md). It binds only to host loopback and uses an internal-only Docker network. The target is never deployed with the public demo.
+The first command prints the path to a local JSON Lines record under `data/lifecycle/`. Each run creates a fresh container with only loopback networking, a read-only root filesystem and a temporary workspace. The runner verifies that the workspace marker is absent, creates it, checks it and removes the container. The tests repeat this cycle twice and force a readiness timeout to check cleanup. They use temporary logs. These checks run independently of the Struts lab and require no model account.
 
-## Run records
+## Explore the prototype
 
-Initialize the local append-only SQLite store with `python3 run_store.py init`. Completed run records can be appended from JSON with `python3 run_store.py record path/to/run.json`; see [docs/run-record.md](docs/run-record.md) for the record format. Local database files are ignored by Git.
+- [Lab setup and isolation](lab/README.md) covers the current environment.
+- [Demo contract](docs/demo.md) describes the fixed task, provider configuration, and optional memory experiment.
+- [Run format](docs/run-record.md) describes the local records. Use `python3 run_store.py list` to inspect stored runs.
+- [Project status](PROGRESS.md) and [roadmap](PLAN.md) track implementation and milestones.
 
-## Unikraft deployment
+## Recorded results
+
+The [scanner baseline](baseline-run.json) and [two agent attempts](agent-comparison.json) are historical examples. Both agent attempts cited the same positive check in one call. This pair cannot establish a benefit from memory.
+
+The static site packages only the page, stylesheet, and public summaries. To preview those files locally with Docker, run the following commands from the project root.
+
+```sh
+docker build -t breakpoint-preview .
+docker run --rm -p 127.0.0.1:8080:8080 breakpoint-preview
+```
+
+Open <http://127.0.0.1:8080/>. The preview runs independently of the lab and requires no model credentials.
+
+<details>
+<summary>Existing Unikraft hosting configuration</summary>
 
 The `Dockerfile` packages the page in NGINX, configured to listen on port 8080. Build and deploy it with the Unikraft CLI:
 
@@ -35,4 +53,4 @@ unikraft run --metro sfo --name breakpoint --domain breakpoint.sfo.unikraft.app 
   --image index.unikraft.io/<your-org>/breakpoint:latest
 ```
 
-Keep API tokens out of the repository. For the original architecture, see [PLAN.md](PLAN.md). Current implementation status is in [PROGRESS.md](PROGRESS.md); the bounded local agent task and commands are in [docs/demo.md](docs/demo.md).
+</details>

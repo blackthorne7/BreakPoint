@@ -44,7 +44,7 @@ These are ceilings; stop as soon as evidence supports a final answer:
 
 The metadata tool is optional if it does not help the agent make a decision; do not force a pointless call merely to exercise a second tool.
 
-## Memory demonstration
+## Optional memory demonstration
 
 Use the same task, model/settings, toolbelt, and budgets for both attempts:
 
@@ -56,19 +56,9 @@ Show outcome, tool calls, elapsed time, available token usage/cost, and whether 
 
 ## Provider configuration
 
-The current configuration uses the TrueFoundry AI Gateway. Its OpenAI-compatible client uses the gateway base URL and a namespaced model ID; the runner posts to the corresponding `/chat/completions` route. It reads only `TRUEFOUNDRY_GPT_LUNA_TOKEN` from `.env` (without executing the file or printing the value), or uses `BREAKPOINT_MODEL_API_KEY` if explicitly set. Do not print credentials.
+The demo reads three process environment variables. Set `BREAKPOINT_MODEL_BASE_URL` to the provider’s HTTPS API base (including any version path), `BREAKPOINT_MODEL` to its model identifier, and `BREAKPOINT_MODEL_API_KEY` to its matching credential. The client appends `/chat/completions`. A full `BREAKPOINT_MODEL_ENDPOINT` takes precedence over the base URL. Plain HTTP is limited to 127.0.0.1.
 
-```sh
-export BREAKPOINT_MODEL_BASE_URL='https://gateway.truefoundry.ai'
-export BREAKPOINT_MODEL='tfy-managed/gpt-6-luna'
-python3 agent_demo.py run
-python3 agent_demo.py extract-notes RUN_ID --output data/notes/RUN_ID.json
-python3 agent_demo.py run --memory data/notes/RUN_ID.json
-python3 run_store.py list
-python3 compare_runs.py RUN_1_ID RUN_2_ID --notes data/notes/RUN_1_ID.json
-```
-
-The endpoint and model shown match the current local configuration; environment variables can override them. `BREAKPOINT_MODEL_ENDPOINT` can override the full chat-completions URL. The runner does not execute or generally load `.env`; it reads only the named token. Do not put credentials into prompts or event logs. If the token or model access is unavailable, report that no live agent runs were made. Do not fabricate provider results.
+The runner no longer reads the old sponsor token from `.env`. Supply the credential through your environment. Both model calls and optional note extraction use this configuration. Offline scenarios require no provider settings.
 
 ### Offline fake-model checks
 
